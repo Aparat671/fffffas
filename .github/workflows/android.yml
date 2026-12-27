@@ -17,33 +17,11 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Скачиваем Paper API
-        run: |
-          META="https://repo.papermc.io/repository/maven-public/io/papermc/paper/paper-api/1.21.4-R0.1-SNAPSHOT/maven-metadata.xml"
-          VER=$(curl -sL "$META" | grep -oPm1 '(?<=<value>)[^<]+') || true
-          if [ -z "$VER" ]; then
-            VER="1.21.4-R0.1-SNAPSHOT"
-          fi
-          echo "Версия: $VER"
-          curl -sL -o paper-api.jar "https://repo.papermc.io/repository/maven-public/io/papermc/paper/paper-api/1.21.4-R0.1-SNAPSHOT/paper-api-$VER.jar"
-          ls -la paper-api.jar
-
-      - name: Компилируем
-        run: |
-          mkdir -p out
-          find . -name "*.java" -not -path "./.*" > sources.txt
-          cat sources.txt
-          javac --release 21 -cp paper-api.jar -d out @sources.txt
-
-      - name: Пакуем jar
-        run: |
-          find . -name "plugin.yml" -not -path "./.*" -exec cp {} out/ \;
-          echo "Main-Class: ru.example.flyplugin.FlyPlugin" > manifest.txt
-          jar --create --file FlyPlugin-1.0.0.jar --manifest manifest.txt -C out .
+      - name: Собираем через Maven
+        run: mvn -B package
 
       - name: Выкладываем готовый jar
         uses: actions/upload-artifact@v4
         with:
-        
           name: FlyPlugin-jar
-          path: FlyPlugin-1.0.0.jar
+          path: target/FlyPlugin-1.0.0.jar
